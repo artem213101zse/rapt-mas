@@ -1,0 +1,50 @@
+# Инструменты Android, которые качает Install SDK / лаунчер Ren'Py
+bin/
+Sdk/
+commandlinetools*.zip
+*.zip
+
+# Официальные нативные библиотеки и bundletool уже есть в стоковом RAPT — в git не кладём
+**/jniLibs/
+*.so
+bundletool.jar
+
+# Сборка Gradle и локальные пути машины
+**/build/
+**/.gradle/
+**/.cxx/
+**/.idea/
+*.iml
+local.properties
+
+# Ключи и секреты — в репозиторий не кладём
+*.keystore
+*.jks
+*.keystore.backup
+**/android.keystore
+**/bundle.keystore
+
+# Игра, которую Ren'Py копирует в RAPT при сборке APK
+**/src/main/assets/x-game/
+**/src/main/assets/x-renpy/
+**/src/main/assets/x-log/
+
+# Артефакты сборки
+*.apk
+*.aab
+*.ap_
+*.idsig
+*.dex
+*.class
+*.orig
+
+# Служебное
+__pycache__/
+*.py[cod]
+*.pyc
+Thumbs.db
+.DS_Store
+*.log
+
+# Локальный путь к живому rapt в SDK, у каждого свой
+sdk-rapt-path.txt
