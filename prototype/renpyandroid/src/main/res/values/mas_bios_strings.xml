@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mas_bios_title">BIOS · Моника: Эпилог</string>
+    <string name="mas_bios_hint">Минимальная оболочка. Сначала установите базу DDLC (images/audio/scripts .rpa), затем входите в комнату.</string>
+    <string name="mas_bios_enter_room">В комнату</string>
+    <string name="mas_bios_install_ddlc">Установка DDLC</string>
+    <string name="mas_bios_status_ready">База DDLC: готова</string>
+    <string name="mas_bios_status_need">База DDLC: нужна установка zip</string>
+    <string name="mas_bios_ddlc_title">Установка DDLC</string>
+    <string name="mas_bios_ddlc_hint">Выберите официальный ddlc-win.zip. В game/ будут положены images.rpa, audio.rpa и scripts.rpa целиком. Скрипты из архива не разворачиваем в loose-файлы — иначе затрут оверлей poemgame MAS. fonts.rpa пропускаем.</string>
+    <string name="mas_bios_ddlc_pick">Выбрать zip / .rpa</string>
+    <string name="mas_bios_ddlc_done">Архивы DDLC установлены</string>
+    <string name="mas_bios_ddlc_failed">Не удалось установить DDLC</string>
+    <string name="mas_bios_back">Назад</string>
+</resources>

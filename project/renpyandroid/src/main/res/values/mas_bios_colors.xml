@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mas_bios_bg">#FFF7FB</color>
+    <color name="mas_bios_surface">#FFFFFFFF</color>
+    <color name="mas_bios_on_surface">#FF4A2F45</color>
+    <color name="mas_bios_accent">#FFE36AA5</color>
+    <color name="mas_bios_muted">#FF9A7390</color>
+    <color name="mas_bios_icon">#FFB45A8C</color>
+</resources>

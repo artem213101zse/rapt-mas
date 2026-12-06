@@ -12,13 +12,12 @@
       android:hardwareAccelerated="true">
 
     <activity
-        android:name="org.renpy.android.PythonSDLActivity"
+        android:name="ru.kurokawa.mas.bios.BiosLauncherActivity"
         android:label="@string/iconName"
-        android:alwaysRetainTaskState="true"
-        android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
-        android:launchMode="singleTop"
-        android:screenOrientation="{{ config.orientation }}"
         android:exported="true"
+        android:theme="@style/Theme.MasBios"
+        android:launchMode="singleTop"
+        android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
         >
 
         <intent-filter>
@@ -27,6 +26,25 @@
         </intent-filter>
 
     </activity>
+
+    <activity
+        android:name="org.renpy.android.PythonSDLActivity"
+        android:label="@string/iconName"
+        android:alwaysRetainTaskState="true"
+        android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
+        android:launchMode="singleTop"
+        android:screenOrientation="{{ config.orientation }}"
+        android:exported="false"
+        >
+    </activity>
+
+    <activity
+        android:name="ru.kurokawa.mas.bios.BiosDdlcActivity"
+        android:label="@string/mas_bios_ddlc_title"
+        android:exported="false"
+        android:theme="@style/Theme.MasBios"
+        android:configChanges="layoutDirection|locale|orientation|uiMode|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation"
+        />
 
     <provider
         android:name="org.renpy.android.RenPyFileProvider"

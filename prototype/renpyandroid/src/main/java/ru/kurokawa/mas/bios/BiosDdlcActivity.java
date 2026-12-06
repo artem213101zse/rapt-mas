@@ -1,0 +1,291 @@
+package ru.kurokawa.mas.bios;
+
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.OpenableColumns;
+import android.view.View;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+
+import com.google.android.material.button.MaterialButton;
+
+import org.renpy.android.R;
+
+import java.io.File;
+import java.io.InputStream;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Установка официального архива DDLC через системный пикер (SAF).
+ */
+public class BiosDdlcActivity extends AppCompatActivity {
+
+    private static final int REQ_PICK = 7101;
+
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private TextView statusView;
+    private TextView logView;
+    private TextView progressLine;
+    private ProgressBar progressBar;
+    private MaterialButton btnPick;
+    private volatile boolean busy;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_bios_ddlc);
+        Toolbar toolbar = (Toolbar) findViewById(R.id.bios_toolbar);
+        if (toolbar != null) {
+            setSupportActionBar(toolbar);
+            toolbar.setNavigationOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    finish();
+                }
+            });
+        }
+        statusView = (TextView) findViewById(R.id.ddlc_status);
+        logView = (TextView) findViewById(R.id.ddlc_log);
+        progressLine = (TextView) findViewById(R.id.ddlc_progress_line);
+        progressBar = (ProgressBar) findViewById(R.id.ddlc_progress);
+        btnPick = (MaterialButton) findViewById(R.id.btn_ddlc_pick);
+        if (btnPick != null) {
+            btnPick.setAllCaps(false);
+            btnPick.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    pickArchive();
+                }
+            });
+        }
+        refreshStatus();
+        appendLog("Выберите ddlc-win.zip. В game/ попадут images.rpa, audio.rpa, scripts.rpa.");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshStatus();
+    }
+
+    @Override
+    protected void onDestroy() {
+        io.shutdownNow();
+        super.onDestroy();
+    }
+
+    private void refreshStatus() {
+        if (statusView != null) {
+            statusView.setText(BiosDdlcInstaller.statusText(this));
+        }
+    }
+
+    private void pickArchive() {
+        if (busy) {
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
+                    "application/zip",
+                    "application/x-zip-compressed",
+                    "application/octet-stream",
+                    "*/*"
+            });
+            startActivityForResult(
+                    Intent.createChooser(intent, getString(R.string.mas_bios_ddlc_pick)),
+                    REQ_PICK);
+        } catch (Exception e) {
+            Toast.makeText(this, String.valueOf(e.getMessage()), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_PICK || resultCode != RESULT_OK || data == null) {
+            return;
+        }
+        final Uri uri = data.getData();
+        if (uri == null) {
+            return;
+        }
+        runJob(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    File dest = copyUriToArchives(uri);
+                    postLog("файл: " + dest.getName());
+                    boolean ok = BiosDdlcInstaller.installFile(
+                            BiosDdlcActivity.this, dest, listener());
+                    postDone(ok);
+                } catch (Exception e) {
+                    postLog("ошибка: " + e.getMessage());
+                    postDone(false);
+                }
+            }
+        });
+    }
+
+    private File copyUriToArchives(Uri uri) throws Exception {
+        BiosPaths.ensureLayout(this);
+        File archives = BiosPaths.archivesDir(this);
+        if (!archives.isDirectory() && !archives.mkdirs()) {
+            throw new Exception("нет archives/");
+        }
+        String name = queryDisplayName(uri);
+        name = safeName(name);
+        File dest = new File(archives, name);
+        InputStream in = getContentResolver().openInputStream(uri);
+        if (in == null) {
+            throw new Exception("не открыть выбранный файл");
+        }
+        try {
+            BiosDdlcInstaller.writeStream(in, dest);
+        } finally {
+            in.close();
+        }
+        return dest;
+    }
+
+    private String queryDisplayName(Uri uri) {
+        Cursor cursor = null;
+        try {
+            cursor = getContentResolver().query(
+                    uri, new String[] { OpenableColumns.DISPLAY_NAME }, null, null, null);
+            if (cursor != null && cursor.moveToFirst()) {
+                String name = cursor.getString(0);
+                if (name != null && name.length() > 0) {
+                    return name;
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+        String last = uri.getLastPathSegment();
+        return last == null ? "ddlc-pick.bin" : last;
+    }
+
+    private static String safeName(String name) {
+        if (name == null || name.length() == 0) {
+            return "ddlc-pick.bin";
+        }
+        return name.replace('/', '_').replace('\\', '_');
+    }
+
+    private BiosDdlcInstaller.Listener listener() {
+        return new BiosDdlcInstaller.Listener() {
+            @Override
+            public void onStatus(String line) {
+                postLog(line);
+            }
+
+            @Override
+            public void onProgress(int done, int total, String name) {
+                int pct = total > 0 ? (done * 100) / total : 0;
+                postProgress(pct, "архив " + done + " / " + total + "  " + name);
+            }
+        };
+    }
+
+    private void runJob(final Runnable job) {
+        busy = true;
+        setBusyUi(true);
+        io.execute(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    job.run();
+                } finally {
+                    busy = false;
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            setBusyUi(false);
+                            refreshStatus();
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    private void setBusyUi(boolean on) {
+        if (btnPick != null) {
+            btnPick.setEnabled(!on);
+        }
+        if (progressBar != null) {
+            progressBar.setVisibility(on ? View.VISIBLE : View.GONE);
+            if (on) {
+                progressBar.setProgress(0);
+            }
+        }
+        if (progressLine != null) {
+            progressLine.setVisibility(on ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void postLog(final String line) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                appendLog(line);
+            }
+        });
+    }
+
+    private void appendLog(String line) {
+        if (logView == null) {
+            return;
+        }
+        CharSequence old = logView.getText();
+        if (old == null || old.length() == 0) {
+            logView.setText(line);
+        } else {
+            logView.setText(old + "\n" + line);
+        }
+    }
+
+    private void postProgress(final int pct, final String line) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (progressBar != null) {
+                    progressBar.setVisibility(View.VISIBLE);
+                    progressBar.setIndeterminate(false);
+                    progressBar.setMax(100);
+                    progressBar.setProgress(pct > 100 ? 100 : Math.max(0, pct));
+                }
+                if (progressLine != null) {
+                    progressLine.setVisibility(View.VISIBLE);
+                    progressLine.setText(line);
+                }
+            }
+        });
+    }
+
+    private void postDone(final boolean ok) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                refreshStatus();
+                Toast.makeText(
+                        BiosDdlcActivity.this,
+                        getString(ok ? R.string.mas_bios_ddlc_done : R.string.mas_bios_ddlc_failed),
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MasBios" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/mas_bios_accent</item>
+        <item name="colorPrimaryVariant">@color/mas_bios_accent</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSecondary">@color/mas_bios_accent</item>
+        <item name="android:statusBarColor">@color/mas_bios_surface</item>
+        <item name="android:navigationBarColor">@color/mas_bios_surface</item>
+        <item name="android:windowBackground">@color/mas_bios_bg</item>
+        <item name="android:textColorPrimary">@color/mas_bios_on_surface</item>
+    </style>
+</resources>
