@@ -10,13 +10,15 @@
         android:id="@+id/bios_toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/mas_bios_surface"
         android:minHeight="?attr/actionBarSize"
+        android:background="@color/mas_bios_surface"
+        android:theme="@style/Theme.MasBios.Toolbar"
         app:navigationIcon="?attr/homeAsUpIndicator"
         app:title="@string/mas_bios_ddlc_title"
         app:titleTextColor="@color/mas_bios_accent" />
 
     <ScrollView
+        android:id="@+id/bios_scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -40,7 +42,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/bg_bios_card"
+                android:background="@drawable/bg_bios_icon_well"
                 android:padding="12dp"
                 android:textColor="@color/mas_bios_on_surface"
                 android:textSize="14sp"
@@ -48,6 +50,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_ddlc_pick"
+                style="@style/Widget.MaterialComponents.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -60,6 +63,23 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/mas_bios_ddlc_pick_explorer" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_ddlc_download"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/mas_bios_ddlc_download" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_ddlc_cancel"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/mas_bios_ddlc_cancel"
+                android:visibility="gone" />
 
             <ProgressBar
                 android:id="@+id/ddlc_progress"

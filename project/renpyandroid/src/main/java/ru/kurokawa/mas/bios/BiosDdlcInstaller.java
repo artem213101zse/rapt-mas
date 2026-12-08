@@ -67,6 +67,28 @@ public final class BiosDdlcInstaller {
         return sb.toString();
     }
 
+
+    /** Имя zip в archives/ после скачивания. */
+    public static String zipName(Context context) {
+        return "ddlc-win.zip";
+    }
+
+    /**
+     * Прямые URL zip. ddlc.moe/ddlc-win.zip сейчас отдаёт HTML-страницу,
+     * поэтому клиент обычно уходит на itch.io через DdlcItch.
+     */
+    public static String[] directUrls(Context context) {
+        return new String[] { "https://ddlc.moe/ddlc-win.zip" };
+    }
+
+    public static String itchGame(Context context) {
+        return DdlcItch.DEFAULT_ITCH;
+    }
+
+    public static String itchUpload(Context context) {
+        return DdlcItch.DEFAULT_UPLOAD;
+    }
+
     public static boolean installFile(Context context, File file, Listener listener) throws IOException {
         if (file == null || !file.isFile()) {
             status(listener, "Нет файла.");

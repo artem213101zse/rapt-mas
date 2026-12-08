@@ -18,12 +18,16 @@ import com.google.android.material.button.MaterialButton;
 import org.renpy.android.R;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Установка официального архива DDLC через системный пикер (SAF).
+ * Установка официального архива DDLC: SAF, проводник или скачивание (ddlc.moe / itch.io).
  */
 public class BiosDdlcActivity extends AppCompatActivity {
 
@@ -37,7 +41,10 @@ public class BiosDdlcActivity extends AppCompatActivity {
     private ProgressBar progressBar;
     private MaterialButton btnPick;
     private MaterialButton btnExplorer;
+    private MaterialButton btnDownload;
+    private MaterialButton btnCancel;
     private volatile boolean busy;
+    private volatile boolean cancelRequested;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,6 +66,8 @@ public class BiosDdlcActivity extends AppCompatActivity {
         progressBar = (ProgressBar) findViewById(R.id.ddlc_progress);
         btnPick = (MaterialButton) findViewById(R.id.btn_ddlc_pick);
         btnExplorer = (MaterialButton) findViewById(R.id.btn_ddlc_explorer);
+        btnDownload = (MaterialButton) findViewById(R.id.btn_ddlc_download);
+        btnCancel = (MaterialButton) findViewById(R.id.btn_ddlc_cancel);
         if (btnPick != null) {
             btnPick.setAllCaps(false);
             btnPick.setOnClickListener(new View.OnClickListener() {
@@ -77,8 +86,28 @@ public class BiosDdlcActivity extends AppCompatActivity {
                 }
             });
         }
+        if (btnDownload != null) {
+            btnDownload.setAllCaps(false);
+            btnDownload.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    downloadOfficial();
+                }
+            });
+        }
+        if (btnCancel != null) {
+            btnCancel.setAllCaps(false);
+            btnCancel.setVisibility(View.GONE);
+            btnCancel.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    cancelRequested = true;
+                    postLog(getString(R.string.mas_bios_ddlc_cancel_requested));
+                }
+            });
+        }
         refreshStatus();
-        appendLog("Выберите ddlc-win.zip. В game/ попадут images.rpa, audio.rpa, scripts.rpa.");
+        appendLog("Можно выбрать ddlc-win.zip / .rpa, взять из проводника или скачать официальный архив.");
     }
 
     @Override
@@ -89,6 +118,7 @@ public class BiosDdlcActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        cancelRequested = true;
         io.shutdownNow();
         super.onDestroy();
     }
@@ -128,6 +158,169 @@ public class BiosDdlcActivity extends AppCompatActivity {
                     REQ_PICK);
         } catch (Exception e) {
             Toast.makeText(this, String.valueOf(e.getMessage()), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void downloadOfficial() {
+        if (busy) {
+            return;
+        }
+        runJob(new Runnable() {
+            @Override
+            public void run() {
+                File zip = null;
+                try {
+                    BiosPaths.ensureLayout(BiosDdlcActivity.this);
+                    File archives = BiosPaths.archivesDir(BiosDdlcActivity.this);
+                    if (!archives.isDirectory() && !archives.mkdirs()) {
+                        throw new Exception("нет archives/");
+                    }
+                    zip = new File(archives, BiosDdlcInstaller.zipName(BiosDdlcActivity.this));
+                    if (zip.isFile() && BiosDdlcInstaller.zipLooksLikeDdlc(zip)) {
+                        postLog("уже есть " + zip.getName() + ", ставлю его");
+                    } else {
+                        String url = resolveDownloadUrl();
+                        checkCancel();
+                        postLog("скачиваю…");
+                        downloadTo(url, zip);
+                        checkCancel();
+                        if (!BiosDdlcInstaller.zipLooksLikeDdlc(zip)) {
+                            throw new Exception("скачанный файл не похож на ddlc-win.zip");
+                        }
+                    }
+                    checkCancel();
+                    boolean ok = BiosDdlcInstaller.installZip(BiosDdlcActivity.this, zip, listener());
+                    postDone(ok);
+                } catch (CancelledException e) {
+                    postLog(getString(R.string.mas_bios_ddlc_cancelled));
+                    if (zip != null && zip.isFile() && !BiosDdlcInstaller.zipLooksLikeDdlc(zip)) {
+                        // noinspection ResultOfMethodCallIgnored
+                        zip.delete();
+                    }
+                    postDone(false);
+                } catch (Exception e) {
+                    postLog("ошибка: " + e.getMessage());
+                    postDone(false);
+                }
+            }
+        });
+    }
+
+    private String resolveDownloadUrl() throws Exception {
+        String[] directs = BiosDdlcInstaller.directUrls(this);
+        for (int i = 0; i < directs.length; i++) {
+            String u = directs[i];
+            checkCancel();
+            postLog("проверка " + u);
+            if (DdlcItch.urlLooksLikeZip(u)) {
+                return u;
+            }
+        }
+        postLog("прямая ссылка недоступна, itch.io…");
+        DdlcItch.ensureCookies();
+        checkCancel();
+        return DdlcItch.resolveZipUrl(
+                BiosDdlcInstaller.itchGame(this),
+                BiosDdlcInstaller.itchUpload(this));
+    }
+
+    private void downloadTo(String url, File dest) throws Exception {
+        HttpURLConnection conn = null;
+        InputStream in = null;
+        OutputStream out = null;
+        File partial = new File(dest.getAbsolutePath() + ".part");
+        try {
+            conn = (HttpURLConnection) new URL(url).openConnection();
+            conn.setInstanceFollowRedirects(true);
+            conn.setConnectTimeout(20000);
+            conn.setReadTimeout(60000);
+            conn.setRequestProperty("User-Agent",
+                    "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36");
+            int code = conn.getResponseCode();
+            if (code >= 400) {
+                throw new Exception("HTTP " + code);
+            }
+            long total = conn.getContentLength();
+            in = conn.getInputStream();
+            File parent = dest.getParentFile();
+            if (parent != null && !parent.isDirectory()) {
+                parent.mkdirs();
+            }
+            out = new FileOutputStream(partial);
+            byte[] buf = new byte[64 * 1024];
+            long got = 0;
+            int n;
+            long lastUi = 0;
+            while ((n = in.read(buf)) >= 0) {
+                checkCancel();
+                if (n == 0) {
+                    continue;
+                }
+                out.write(buf, 0, n);
+                got += n;
+                long now = System.currentTimeMillis();
+                if (now - lastUi > 250) {
+                    lastUi = now;
+                    int pct = total > 0 ? (int) ((got * 100L) / total) : 0;
+                    String line = total > 0
+                            ? ("скачано " + formatMb(got) + " / " + formatMb(total))
+                            : ("скачано " + formatMb(got));
+                    postProgress(pct, line);
+                }
+            }
+            out.flush();
+            out.close();
+            out = null;
+            if (dest.isFile()) {
+                // noinspection ResultOfMethodCallIgnored
+                dest.delete();
+            }
+            if (!partial.renameTo(dest)) {
+                BiosDdlcInstaller.copyFile(partial, dest);
+                // noinspection ResultOfMethodCallIgnored
+                partial.delete();
+            }
+            postProgress(100, "скачано " + formatMb(got));
+            postLog("файл: " + dest.getName() + " (" + formatMb(got) + ")");
+        } finally {
+            if (out != null) {
+                try {
+                    out.close();
+                } catch (Exception ignored) {
+                }
+            }
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (Exception ignored) {
+                }
+            }
+            if (conn != null) {
+                conn.disconnect();
+            }
+            if (cancelRequested && partial.isFile()) {
+                // noinspection ResultOfMethodCallIgnored
+                partial.delete();
+            }
+        }
+    }
+
+    private static String formatMb(long bytes) {
+        if (bytes < 1024L * 1024L) {
+            return (bytes / 1024L) + " КБ";
+        }
+        return String.format(java.util.Locale.US, "%.1f МБ", bytes / (1024.0 * 1024.0));
+    }
+
+    private void checkCancel() throws CancelledException {
+        if (cancelRequested) {
+            throw new CancelledException();
+        }
+    }
+
+    private static final class CancelledException extends Exception {
+        CancelledException() {
+            super("cancelled");
         }
     }
 
@@ -249,6 +442,7 @@ public class BiosDdlcActivity extends AppCompatActivity {
 
     private void runJob(final Runnable job) {
         busy = true;
+        cancelRequested = false;
         setBusyUi(true);
         io.execute(new Runnable() {
             @Override
@@ -257,6 +451,7 @@ public class BiosDdlcActivity extends AppCompatActivity {
                     job.run();
                 } finally {
                     busy = false;
+                    cancelRequested = false;
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -275,6 +470,13 @@ public class BiosDdlcActivity extends AppCompatActivity {
         }
         if (btnExplorer != null) {
             btnExplorer.setEnabled(!on);
+        }
+        if (btnDownload != null) {
+            btnDownload.setEnabled(!on);
+        }
+        if (btnCancel != null) {
+            btnCancel.setVisibility(on ? View.VISIBLE : View.GONE);
+            btnCancel.setEnabled(on);
         }
         if (progressBar != null) {
             progressBar.setVisibility(on ? View.VISIBLE : View.GONE);

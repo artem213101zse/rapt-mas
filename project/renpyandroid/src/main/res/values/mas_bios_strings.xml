@@ -6,9 +6,15 @@
     <string name="mas_bios_install_ddlc">Установка DDLC</string>
     <string name="mas_bios_status_ready">База DDLC: готова</string>
     <string name="mas_bios_status_need">База DDLC: нужна установка zip</string>
+    <string name="mas_bios_need_ddlc_title">Нужна база DDLC</string>
+    <string name="mas_bios_need_ddlc_message">Без images.rpa, audio.rpa и scripts.rpa игра не запустится. Установите официальный архив DDLC (скачать или выбрать zip).</string>
     <string name="mas_bios_ddlc_title">Установка DDLC</string>
-    <string name="mas_bios_ddlc_hint">Выберите официальный ddlc-win.zip. В game/ будут положены images.rpa, audio.rpa и scripts.rpa целиком. Скрипты из архива не разворачиваем в loose-файлы — иначе затрут оверлей poemgame MAS. fonts.rpa пропускаем.</string>
+    <string name="mas_bios_ddlc_hint">Нужны images.rpa, audio.rpa и scripts.rpa в game/. Можно выбрать ddlc-win.zip / .rpa, взять из проводника или скачать официальный архив (сначала ddlc.moe, иначе itch.io).</string>
     <string name="mas_bios_ddlc_pick">Выбрать zip / .rpa</string>
+    <string name="mas_bios_ddlc_download">Скачать официальный</string>
+    <string name="mas_bios_ddlc_cancel">Отменить</string>
+    <string name="mas_bios_ddlc_cancel_requested">Отмена… останавливаю загрузку</string>
+    <string name="mas_bios_ddlc_cancelled">Скачивание отменено</string>
     <string name="mas_bios_ddlc_done">Архивы DDLC установлены</string>
     <string name="mas_bios_ddlc_failed">Не удалось установить DDLC</string>
     <string name="mas_bios_back">Назад</string>

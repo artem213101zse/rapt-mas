@@ -1,10 +1,12 @@
 package ru.kurokawa.mas.bios;
 
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
@@ -18,6 +20,7 @@ import org.renpy.android.R;
 public class BiosLauncherActivity extends AppCompatActivity {
 
     private TextView statusView;
+    private MaterialButton btnRoom;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,7 +30,7 @@ public class BiosLauncherActivity extends AppCompatActivity {
         statusView = (TextView) findViewById(R.id.bios_base_status);
         MaterialButton btnInstall = (MaterialButton) findViewById(R.id.btn_bios_install_ddlc);
         MaterialButton btnExplorer = (MaterialButton) findViewById(R.id.btn_bios_explorer);
-        MaterialButton btnRoom = (MaterialButton) findViewById(R.id.btn_bios_enter_room);
+        btnRoom = (MaterialButton) findViewById(R.id.btn_bios_enter_room);
         if (btnInstall != null) {
             btnInstall.setAllCaps(false);
             btnInstall.setOnClickListener(new View.OnClickListener() {
@@ -51,7 +54,7 @@ public class BiosLauncherActivity extends AppCompatActivity {
             btnRoom.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    startGame();
+                    tryEnterRoom();
                 }
             });
         }
@@ -65,10 +68,36 @@ public class BiosLauncherActivity extends AppCompatActivity {
     }
 
     private void refreshStatus() {
-        if (statusView == null) {
+        boolean ready = BiosDdlcInstaller.isBaseReady(this);
+        if (statusView != null) {
+            String detail = BiosDdlcInstaller.statusText(this);
+            String head = getString(ready
+                    ? R.string.mas_bios_status_ready
+                    : R.string.mas_bios_status_need);
+            statusView.setText(head + "\n" + detail);
+        }
+        if (btnRoom != null) {
+            // Кнопка активна всегда: без базы покажем диалог, а не «молчаливый» disable.
+            btnRoom.setAlpha(ready ? 1f : 0.55f);
+        }
+    }
+
+    private void tryEnterRoom() {
+        if (!BiosDdlcInstaller.isBaseReady(this)) {
+            new AlertDialog.Builder(this)
+                    .setTitle(R.string.mas_bios_need_ddlc_title)
+                    .setMessage(R.string.mas_bios_need_ddlc_message)
+                    .setPositiveButton(R.string.mas_bios_install_ddlc, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            startActivity(new Intent(BiosLauncherActivity.this, BiosDdlcActivity.class));
+                        }
+                    })
+                    .setNegativeButton(R.string.mas_bios_ok, null)
+                    .show();
             return;
         }
-        statusView.setText(BiosDdlcInstaller.statusText(this));
+        startGame();
     }
 
     private void startGame() {
