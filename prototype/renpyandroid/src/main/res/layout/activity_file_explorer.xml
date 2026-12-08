@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mas_bios_bg"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/bios_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="?attr/actionBarSize"
+        android:background="@color/mas_bios_surface"
+        android:theme="@style/Theme.MasBios.Toolbar"
+        app:popupTheme="@style/ThemeOverlay.MaterialComponents.Dark"
+        app:subtitleTextColor="@color/mas_bios_muted"
+        app:title="@string/mas_bios_explorer_title"
+        app:titleTextColor="@color/mas_bios_on_surface" />
+
+    <TextView
+        android:id="@+id/bios_path"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="16dp"
+        android:paddingTop="8dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="6dp"
+        android:textColor="@color/mas_bios_accent"
+        android:textIsSelectable="true"
+        android:textSize="13sp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ListView
+            android:id="@+id/bios_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:divider="@color/mas_bios_divider"
+            android:dividerHeight="1dp" />
+
+        <GridView
+            android:id="@+id/bios_grid"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:horizontalSpacing="4dp"
+            android:numColumns="3"
+            android:stretchMode="columnWidth"
+            android:verticalSpacing="4dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/bios_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="@string/mas_bios_empty"
+            android:textColor="@color/mas_bios_muted"
+            android:textSize="16sp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/bios_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/mas_bios_surface"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/bios_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingLeft="12dp"
+            android:paddingTop="8dp"
+            android:paddingRight="12dp"
+            android:paddingBottom="8dp"
+            android:text="@string/mas_bios_status_hint"
+            android:textColor="@color/mas_bios_muted"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:id="@+id/bios_bar_select"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <include
+                android:id="@+id/btn_bar_copy"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                layout="@layout/item_bios_bar_button" />
+
+            <include
+                android:id="@+id/btn_bar_cut"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                layout="@layout/item_bios_bar_button" />
+
+            <include
+                android:id="@+id/btn_bar_delete"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                layout="@layout/item_bios_bar_button" />
+
+            <include
+                android:id="@+id/btn_bar_rename"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                layout="@layout/item_bios_bar_button" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/bios_bar_paste"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <include
+                android:id="@+id/btn_bar_paste"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                layout="@layout/item_bios_bar_button" />
+
+            <include
+                android:id="@+id/btn_bar_cancel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                layout="@layout/item_bios_bar_button" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -13,7 +13,7 @@ import org.renpy.android.PythonSDLActivity;
 import org.renpy.android.R;
 
 /**
- * Минимальная оболочка BIOS: статус базы DDLC, установка, вход в комнату.
+ * Минимальная оболочка BIOS: статус базы DDLC, установка, проводник, вход в комнату.
  */
 public class BiosLauncherActivity extends AppCompatActivity {
 
@@ -26,6 +26,7 @@ public class BiosLauncherActivity extends AppCompatActivity {
         BiosPaths.ensureLayout(this);
         statusView = (TextView) findViewById(R.id.bios_base_status);
         MaterialButton btnInstall = (MaterialButton) findViewById(R.id.btn_bios_install_ddlc);
+        MaterialButton btnExplorer = (MaterialButton) findViewById(R.id.btn_bios_explorer);
         MaterialButton btnRoom = (MaterialButton) findViewById(R.id.btn_bios_enter_room);
         if (btnInstall != null) {
             btnInstall.setAllCaps(false);
@@ -33,6 +34,15 @@ public class BiosLauncherActivity extends AppCompatActivity {
                 @Override
                 public void onClick(View v) {
                     startActivity(new Intent(BiosLauncherActivity.this, BiosDdlcActivity.class));
+                }
+            });
+        }
+        if (btnExplorer != null) {
+            btnExplorer.setAllCaps(false);
+            btnExplorer.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    BiosBridge.openExplorer(BiosLauncherActivity.this);
                 }
             });
         }

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_close"
+        android:icon="@drawable/ic_bios_cancel"
+        android:title="@string/mas_bios_close"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/action_up"
+        android:icon="@drawable/ic_bios_up"
+        android:title="@string/mas_bios_up"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/action_view_mode"
+        android:icon="@drawable/ic_bios_view_grid"
+        android:title="@string/mas_bios_view_grid"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_create"
+        android:icon="@drawable/ic_bios_create"
+        android:title="@string/mas_bios_create_file"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_import_file"
+        android:icon="@drawable/ic_bios_import"
+        android:title="@string/mas_bios_import_file"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_import_folder"
+        android:icon="@drawable/ic_bios_import_folder"
+        android:title="@string/mas_bios_import_folder"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_export"
+        android:icon="@drawable/ic_bios_export"
+        android:title="@string/mas_bios_export"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_rename"
+        android:icon="@drawable/ic_bios_rename"
+        android:title="@string/mas_bios_rename"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_refresh"
+        android:icon="@drawable/ic_bios_refresh"
+        android:title="@string/mas_bios_refresh"
+        app:showAsAction="never" />
+</menu>

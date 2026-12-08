@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="mas_bios_tag_base_pad" type="id" />
+    <item name="mas_bios_tag_thumb" type="id" />
+</resources>

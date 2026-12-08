@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Общие размеры стола BIOS: рейка и панель должны совпадать с полями плавающего окна. -->
+    <dimen name="mas_bios_rail_width">216dp</dimen>
+    <dimen name="mas_bios_taskbar_height">48dp</dimen>
+    <dimen name="mas_bios_window_gap">16dp</dimen>
+    <dimen name="mas_bios_window_radius">16dp</dimen>
+    <dimen name="mas_bios_window_elevation">8dp</dimen>
+</resources>

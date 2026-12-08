@@ -28,6 +28,7 @@ import java.util.concurrent.Executors;
 public class BiosDdlcActivity extends AppCompatActivity {
 
     private static final int REQ_PICK = 7101;
+    private static final int REQ_EXPLORER = 7102;
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private TextView statusView;
@@ -35,6 +36,7 @@ public class BiosDdlcActivity extends AppCompatActivity {
     private TextView progressLine;
     private ProgressBar progressBar;
     private MaterialButton btnPick;
+    private MaterialButton btnExplorer;
     private volatile boolean busy;
 
     @Override
@@ -56,12 +58,22 @@ public class BiosDdlcActivity extends AppCompatActivity {
         progressLine = (TextView) findViewById(R.id.ddlc_progress_line);
         progressBar = (ProgressBar) findViewById(R.id.ddlc_progress);
         btnPick = (MaterialButton) findViewById(R.id.btn_ddlc_pick);
+        btnExplorer = (MaterialButton) findViewById(R.id.btn_ddlc_explorer);
         if (btnPick != null) {
             btnPick.setAllCaps(false);
             btnPick.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     pickArchive();
+                }
+            });
+        }
+        if (btnExplorer != null) {
+            btnExplorer.setAllCaps(false);
+            btnExplorer.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openExplorerPick();
                 }
             });
         }
@@ -85,6 +97,16 @@ public class BiosDdlcActivity extends AppCompatActivity {
         if (statusView != null) {
             statusView.setText(BiosDdlcInstaller.statusText(this));
         }
+    }
+
+    private void openExplorerPick() {
+        if (busy) {
+            return;
+        }
+        Intent intent = new Intent(this, FileExplorerActivity.class);
+        intent.putExtra(FileExplorerActivity.EXTRA_DDLC_PICK, true);
+        intent.putExtra(FileExplorerActivity.EXTRA_START_SUBDIR, "archives");
+        startActivityForResult(intent, REQ_EXPLORER);
     }
 
     private void pickArchive() {
@@ -112,7 +134,32 @@ public class BiosDdlcActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQ_PICK || resultCode != RESULT_OK || data == null) {
+        if (resultCode != RESULT_OK || data == null) {
+            return;
+        }
+        if (requestCode == REQ_EXPLORER) {
+            final String path = data.getStringExtra(FileExplorerActivity.EXTRA_RESULT_PATH);
+            if (path == null || path.length() == 0) {
+                return;
+            }
+            runJob(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        File dest = new File(path);
+                        postLog("проводник: " + dest.getName());
+                        boolean ok = BiosDdlcInstaller.installFile(
+                                BiosDdlcActivity.this, dest, listener());
+                        postDone(ok);
+                    } catch (Exception e) {
+                        postLog("ошибка: " + e.getMessage());
+                        postDone(false);
+                    }
+                }
+            });
+            return;
+        }
+        if (requestCode != REQ_PICK) {
             return;
         }
         final Uri uri = data.getData();
@@ -225,6 +272,9 @@ public class BiosDdlcActivity extends AppCompatActivity {
     private void setBusyUi(boolean on) {
         if (btnPick != null) {
             btnPick.setEnabled(!on);
+        }
+        if (btnExplorer != null) {
+            btnExplorer.setEnabled(!on);
         }
         if (progressBar != null) {
             progressBar.setVisibility(on ? View.VISIBLE : View.GONE);

@@ -10,4 +10,9 @@
         <item name="android:windowBackground">@color/mas_bios_bg</item>
         <item name="android:textColorPrimary">@color/mas_bios_on_surface</item>
     </style>
+    <style name="Theme.MasBios.Toolbar" parent="ThemeOverlay.MaterialComponents.ActionBar">
+        <item name="colorControlNormal">@color/mas_bios_icon</item>
+        <item name="android:textColorPrimary">@color/mas_bios_on_surface</item>
+        <item name="titleTextColor">@color/mas_bios_accent</item>
+    </style>
 </resources>

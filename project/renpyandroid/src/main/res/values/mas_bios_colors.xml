@@ -6,4 +6,7 @@
     <color name="mas_bios_accent">#FFE36AA5</color>
     <color name="mas_bios_muted">#FF9A7390</color>
     <color name="mas_bios_icon">#FFB45A8C</color>
+    <color name="mas_bios_surface_2">#FFF4EAF2</color>
+    <color name="mas_bios_divider">#FFE8D4E0</color>
+    <color name="mas_bios_row_selected">#FFF3D5E2</color>
 </resources>

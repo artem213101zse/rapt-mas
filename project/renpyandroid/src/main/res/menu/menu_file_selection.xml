@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_sel_rename"
+        android:icon="@drawable/ic_bios_rename"
+        android:title="@string/mas_bios_rename"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_sel_delete"
+        android:icon="@drawable/ic_bios_delete"
+        android:title="@string/mas_bios_delete"
+        app:showAsAction="ifRoom" />
+</menu>

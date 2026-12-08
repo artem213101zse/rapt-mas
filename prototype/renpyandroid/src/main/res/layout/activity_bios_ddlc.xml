@@ -53,6 +53,14 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/mas_bios_ddlc_pick" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_ddlc_explorer"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/mas_bios_ddlc_pick_explorer" />
+
             <ProgressBar
                 android:id="@+id/ddlc_progress"
                 style="?android:attr/progressBarStyleHorizontal"
