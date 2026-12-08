@@ -259,6 +259,10 @@ public class PythonSDLActivity extends SDLActivity implements AssetPackStateUpda
         try {
             appInfo = packMgmr.getApplicationInfo(getPackageName(), 0);
             apkFilePath = appInfo.sourceDir;
+            // Для шахмат: libstockfish.so живёт в nativeLibraryDir (files/ — noexec).
+            if (appInfo.nativeLibraryDir != null) {
+                nativeSetEnv("ANDROID_NATIVE_LIBDIR", appInfo.nativeLibraryDir);
+            }
         } catch (NameNotFoundException e) {
             apkFilePath = "";
         }
