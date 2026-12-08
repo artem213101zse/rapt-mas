@@ -37,11 +37,6 @@
         android:title="@string/mas_bios_export"
         app:showAsAction="never" />
     <item
-        android:id="@+id/action_rename"
-        android:icon="@drawable/ic_bios_rename"
-        android:title="@string/mas_bios_rename"
-        app:showAsAction="never" />
-    <item
         android:id="@+id/action_refresh"
         android:icon="@drawable/ic_bios_refresh"
         android:title="@string/mas_bios_refresh"

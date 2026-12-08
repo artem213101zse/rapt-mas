@@ -20,7 +20,8 @@ import java.util.Set;
 
 /**
  * Строка или ячейка сетки проводника.
- * Галочка только в режиме выделения и не перехватывает нажатия (их обрабатывает список).
+ * Место под галочку всегда зарезервировано (INVISIBLE вне режима), чтобы список не дёргался.
+ * Нажатия обрабатывает список, не сам CheckBox.
  * Миниатюры картинок подгружаются в фоне через {@link BiosThumbCache}.
  */
 public class FileListAdapter extends BaseAdapter {
@@ -54,6 +55,21 @@ public class FileListAdapter extends BaseAdapter {
         this.selectionMode = selectionMode;
         if (!selectionMode) {
             selectedKeys.clear();
+        }
+        notifyDataSetChanged();
+        fire();
+    }
+
+    /**
+     * Вход в выделение одним шагом: режим + первая галочка.
+     * Нельзя сначала setSelectionMode(true) при пустом выборе — Activity
+     * сразу выключит режим в onSelectionChanged.
+     */
+    public void beginSelection(ExplorerEntry entry) {
+        selectionMode = true;
+        selectedKeys.clear();
+        if (entry != null) {
+            selectedKeys.add(keyOf(entry));
         }
         notifyDataSetChanged();
         fire();
@@ -252,10 +268,11 @@ public class FileListAdapter extends BaseAdapter {
             check.setOnCheckedChangeListener(null);
             check.setClickable(false);
             check.setFocusable(false);
-            check.setChecked(isChecked(entry));
-            check.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
+            check.setChecked(selectionMode && isChecked(entry));
+            // INVISIBLE оставляет ширину — без сдвига строк при входе в режим.
+            check.setVisibility(selectionMode ? View.VISIBLE : View.INVISIBLE);
         }
-        if (isChecked(entry)) {
+        if (selectionMode && isChecked(entry)) {
             view.setBackgroundColor(context.getResources().getColor(R.color.mas_bios_row_selected));
         } else {
             view.setBackgroundColor(Color.TRANSPARENT);

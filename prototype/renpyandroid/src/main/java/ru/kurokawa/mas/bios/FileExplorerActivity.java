@@ -22,6 +22,10 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
@@ -96,6 +100,7 @@ public class FileExplorerActivity extends AppCompatActivity
         }
 
         setContentView(R.layout.activity_file_explorer);
+        applyExplorerInsets();
 
         MaterialToolbar toolbar = (MaterialToolbar) findViewById(R.id.bios_toolbar);
         setSupportActionBar(toolbar);
@@ -208,6 +213,23 @@ public class FileExplorerActivity extends AppCompatActivity
         return v;
     }
 
+    /** Учитываем status/nav bar, чтобы toolbar и нижние кнопки не уходили под системные панели. */
+    private void applyExplorerInsets() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        final View root = findViewById(R.id.bios_explorer_root);
+        if (root == null) {
+            return;
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root, new androidx.core.view.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsetsCompat onApplyWindowInsets(View v, WindowInsetsCompat insets) {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                return insets;
+            }
+        });
+        ViewCompat.requestApplyInsets(root);
+    }
     private void onEntryClick(ExplorerEntry entry) {
         if (entry == null) {
             return;
@@ -253,9 +275,11 @@ public class FileExplorerActivity extends AppCompatActivity
             return;
         }
         if (!adapter.isSelectionMode()) {
-            adapter.setSelectionMode(true);
+            // Режим + первая галочка одним шагом (иначе onSelectionChanged сбросит пустой режим).
+            adapter.beginSelection(entry);
+        } else {
+            adapter.setChecked(entry, true);
         }
-        adapter.setChecked(entry, true);
     }
 
     @Override
@@ -301,6 +325,11 @@ public class FileExplorerActivity extends AppCompatActivity
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
         if (id == android.R.id.home || id == R.id.action_close) {
+            // Крестик: сначала выйти из выделения, потом закрыть проводник.
+            if (adapter != null && (adapter.isSelectionMode() || adapter.getSelectedCount() > 0)) {
+                adapter.setSelectionMode(false);
+                return true;
+            }
             closeExplorer();
             return true;
         }
@@ -332,15 +361,7 @@ public class FileExplorerActivity extends AppCompatActivity
             pickExport();
             return true;
         }
-        if (id == R.id.action_rename) {
-            ExplorerEntry one = adapter.getSelectedCount() == 1 ? adapter.firstSelected() : null;
-            if (one == null) {
-                toast("Выдели один файл или папку долгим нажатием");
-            } else {
-                showRenameDialog(one);
-            }
-            return true;
-        }
+
         if (id == R.id.action_refresh) {
             refreshList();
             return true;
@@ -992,11 +1013,17 @@ public class FileExplorerActivity extends AppCompatActivity
                 getSupportActionBar().setSubtitle(null);
             }
         }
+        boolean showSelect = selecting && n > 0;
+        boolean showPaste = (!selecting || n == 0) && !clipboard.isEmpty();
         if (barSelect != null) {
-            barSelect.setVisibility(selecting && n > 0 ? View.VISIBLE : View.GONE);
+            barSelect.setVisibility(showSelect ? View.VISIBLE : View.GONE);
         }
         if (barPaste != null) {
-            barPaste.setVisibility((!selecting || n == 0) && !clipboard.isEmpty() ? View.VISIBLE : View.GONE);
+            barPaste.setVisibility(showPaste ? View.VISIBLE : View.GONE);
+        }
+        // Длинная подсказка не должна выталкивать кнопки: прячем, пока видна action-панель.
+        if (statusView != null) {
+            statusView.setVisibility(showSelect || showPaste ? View.GONE : View.VISIBLE);
         }
         if (selecting && n > 0) {
             List<ExplorerEntry> selected = adapter.getSelected();
